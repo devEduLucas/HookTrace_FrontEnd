@@ -29,9 +29,15 @@ export function HeroVisual() {
         <g transform="translate(268, 72)" className="lp-core">
           <rect x="-8" y="-8" width="84" height="92" rx="18" className="halo" />
           <rect width="68" height="76" rx="14" className="main" />
-          <circle cx="34" cy="30" r="13" className="ring" />
-          <circle cx="34" cy="30" r="4" className="pulse-dot" />
-          <text x="34" y="59" textAnchor="middle" className="n-title">HookTrace</text>
+          <image
+            href="/favicon.svg"
+            x="13"
+            y="5"
+            width="42"
+            height="42"
+            preserveAspectRatio="xMidYMid meet"
+          />
+          <text x="34" y="64" textAnchor="middle" className="n-title">HookTrace</text>
         </g>
         <g transform="translate(442, 82)" className="lp-node lp-target">
           <rect width="110" height="56" rx="10" />
