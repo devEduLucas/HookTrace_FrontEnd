@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Logo, ThemeToggle } from '../../ui';
 import { AuthShowcase } from './components/AuthShowcase';
 import { AuthTabs } from './components/AuthTabs';
@@ -16,6 +17,7 @@ export default function AuthPage({ mode, theme, onToggleTheme, onNavigate, onAut
       <div className="au-main">
         <div className="au-bar">
           <button type="button" className="au-logo" onClick={() => onNavigate('/')} aria-label="HookTrace, página inicial"><Logo /></button>
+          <a className="au-home-link" href="/" onClick={go('/')} aria-label="Voltar à página inicial" title="Voltar à página inicial"><ArrowLeft size={14} /><span>Voltar</span></a>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </div>
         <div className="au-card">
