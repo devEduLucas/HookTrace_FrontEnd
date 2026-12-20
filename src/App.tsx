@@ -166,7 +166,7 @@ function AppShell({
     <div className="app-layout">
       <aside className="sidebar">{sidebar}</aside>
       <div className="app-main">
-        <header className="app-topbar"><button className="icon-button mobile-menu-button" type="button" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={19} /></button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{navItems.find((item) => item.id === active)?.label || (route.kind === 'endpoint' ? 'Endpoint' : 'Evento')}</strong></div><div className="topbar-actions"><span className="api-status"><span />HookTrace API</span><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div></header>
+        <header className="app-topbar"><button className="icon-button mobile-menu-button" type="button" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={19} /></button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{navItems.find((item) => item.id === active)?.label || (route.kind === 'endpoint' ? 'Endpoint' : 'Evento')}</strong></div><div className="topbar-actions"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div></header>
         <main className="main-content">{children}</main>
       </div>
       {mobileOpen && <div className="mobile-sidebar-wrap"><button className="mobile-backdrop" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" /><aside className="mobile-sidebar"><div className="mobile-sidebar-head"><Logo /><button className="icon-button" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar"><X size={18} /></button></div>{sidebar}</aside></div>}
