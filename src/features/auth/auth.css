@@ -29,8 +29,12 @@
 
 /* Coluna do formulário */
 .au-main { min-width: 0; min-height: 100vh; padding: 22px clamp(20px, 4vw, 56px) 28px; display: flex; flex-direction: column; align-items: center; }
-.au-bar { width: 100%; display: flex; align-items: center; justify-content: flex-end; }
-.au-logo { margin-right: auto; padding: 0; border: 0; background: none; cursor: pointer; display: none; }
+.au-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.au-logo { margin-right: 0; padding: 0; border: 0; background: none; cursor: pointer; display: none; }
+.au-home-link { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); font-size: 12px; text-decoration: none; transition: color .2s ease, border-color .2s ease, background .2s ease; }
+.au-home-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-soft); }
+.au-home-link:focus-visible { outline: 2px solid var(--secondary); outline-offset: 3px; }
+.au-home-link svg { flex: none; }
 .au-card { width: min(440px, 100%); margin: auto; padding: 8px 0; animation: auRise .6s var(--ease) both; }
 .au-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
 .au-tabs button { position: relative; z-index: 1; height: 38px; border: 0; background: transparent; color: var(--muted); font: 600 13px var(--font-display); cursor: pointer; transition: color .25s ease; }
