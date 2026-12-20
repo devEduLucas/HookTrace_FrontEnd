@@ -87,69 +87,99 @@ O front-end não recebe webhooks: quem recebe e persiste as requisições é a A
 | GitHub Actions | Lint, testes e build a cada push e pull request |
 
 Decisões:
-- **Sem biblioteca de roteamento.** As rotas são resolvidas por `routeFromPath` e pela History API (`pushState` + `popstate`).
-- **Sem biblioteca de estado.** O estado do workspace vive em `App.tsx` com hooks do React.
-- **Cliente HTTP com `fetch`.** Dá controle direto sobre renovação de sessão e respostas 204.
+- **Sem biblioteca de roteamento.** As rotas são resolvidas por `src/app/routing/routes.ts` e pela History API (`pushState` + `popstate`).
+- **Sem biblioteca de estado global externa.** O estado de composição da aplicação e os efeitos de sessão ficam em `src/app/hooks/useAppController.ts`; as páginas recebem dados e ações por props.
+- **Arquitetura feature-first.** Cada domínio do produto mantém suas páginas, componentes e pontos de entrada em `src/features/<feature>/`.
+- **Compartilhamento explícito.** Componentes e utilitários genéricos ficam em `src/shared/`; layout e navegação ficam em `src/app/`.
+- **Cliente HTTP com `fetch`.** `src/api.ts` centraliza contratos, sessão, erros e requests, incluindo renovação de sessão e respostas 204.
 
 ---
 
 ## 5. Arquitetura e organização do código
 
-SPA em React organizada por funcionalidades (`features/`) e com componentes compartilhados na raiz:
+O projeto usa uma arquitetura **feature-first**, com separação entre composição da aplicação, funcionalidades do produto e recursos compartilhados. O `App.tsx` atua como composition root: conecta as rotas às páginas e não contém mais as implementações das telas do workspace.
 
 ```text
 src/
-├── main.tsx                 # Ponto de entrada
-├── App.tsx                  # Rotas, estado global e páginas do workspace
-├── api.ts                   # Camada de acesso à API (tipos, sessão, requests)
-├── api.test.ts              # Testes da decodificação de payload
-├── ui.tsx                   # Componentes compartilhados (Button, Logo, ThemeToggle, MethodBadge, CountUp)
-├── motion.ts                # Utilitários de animação (useReveal, reveal, prefersReducedMotion)
-├── index.css                # Tokens de design e estilos do app
-└── features/
-    ├── auth/                # Login e cadastro
-    │   ├── index.ts, AuthPage.tsx, auth.css, types.ts
-    │   ├── components/      # Vitrine, abas, campos, formulários e consentimento
-    │   ├── data/content.ts  # Textos da autenticação
-    │   ├── hooks/useAuthSubmit.ts
-    │   └── lib/              # Validação e testes de senha
-    ├── legal/               # Termos de Uso e Política de Privacidade
-    │   ├── index.ts, LegalPage.tsx, legal.css
-    │   └── data/documents.ts
-    └── landing/             # Landing page isolada por feature
-        ├── index.ts
-        ├── LandingPage.tsx  # Composição das seções
-        ├── landing.css      # Estilos escopados em .lp
-        ├── data/content.ts  # Textos e dados de exemplo
-        ├── hooks/           # useScrollSpy, usePageScroll, useInView
-        └── components/      # HeroVisual, CaptureTerminal, InspectorDemo,
-                             # ReplayDemo, Workflow, Guarantees, LandingHeader, Words
+├── app/                          # Composição e infraestrutura da aplicação
+│   ├── hooks/
+│   │   ├── useNavigation.ts      # History API e rota atual
+│   │   ├── useSession.ts         # Sessão, login concluído e logout
+│   │   ├── useWorkspaceData.ts   # Carregamento dos dados protegidos
+│   │   └── useAppController.ts   # Composição dos hooks de aplicação
+│   ├── layout/
+│   │   └── AppShell.tsx          # Sidebar, navegação e layout autenticado
+│   ├── providers/
+│   │   └── ThemeProvider.tsx     # Aplicação do tema no documento
+│   ├── routing/
+│   │   ├── routes.ts             # Tipos e resolução de rotas
+│   │   └── routes.test.ts        # Testes da resolução
+│   └── types.ts                  # Tipos da composição (filtros e notificações)
+├── features/                     # Módulos organizados pelo domínio do produto
+│   ├── auth/                     # Login e cadastro
+│   │   ├── components/           # Formulários, campos, abas e consentimento
+│   │   ├── hooks/                # Envio e autenticação
+│   │   ├── lib/                  # Validação de senha
+│   │   └── data/                 # Conteúdo da autenticação
+│   ├── dashboard/
+│   │   ├── pages/DashboardPage.tsx
+│   │   └── components/StatCard.tsx
+│   ├── endpoints/
+│   │   ├── pages/                # Lista e detalhes dos endpoints
+│   │   ├── components/           # Modal de criação
+│   │   └── hooks/                # Ações de criação, edição, rotação e exclusão
+│   ├── events/
+│   │   ├── pages/                # Histórico e inspector de eventos
+│   │   └── components/EventTable.tsx
+│   ├── replays/
+│   │   ├── pages/ReplaysPage.tsx
+│   │   ├── components/           # Execução e resultado de Replay
+│   │   └── hooks/                # Execução e consulta de tentativas
+│   ├── landing/                  # Landing page e suas seções
+│   └── legal/                    # Termos e Política de Privacidade
+├── shared/                       # Recursos reutilizáveis entre features
+│   ├── components/               # Feedback, estados vazios e ToastViewport
+│   ├── hooks/useNotifications.ts # Toasts e cópia para a área de transferência
+│   └── lib/formatters.ts         # Formatação de datas, bytes e IDs
+├── api.ts                        # Adaptador HTTP, contratos e sessão
+├── api.test.ts                   # Testes do cliente/decodificação
+├── ui.tsx                        # UI base compartilhada (Button, Logo, ThemeToggle)
+├── motion.ts                     # Animações e helpers de movimento
+├── index.css                     # Tokens, temas e estilos globais
+├── App.tsx                       # Composition root e composição das rotas
+└── main.tsx                      # Ponto de entrada React
 ```
 
-### Camadas
+### Responsabilidades por camada
 
-| Camada | Arquivo(s) | Responsabilidade |
-|---|---|---|
-| Apresentação | `App.tsx`, `features/*/components`, `ui.tsx` | Telas e componentes |
-| Estado e navegação | `App.tsx` | Rota atual, sessão, tema, toasts, dados carregados |
-| Acesso a dados | `api.ts` | Contratos da API, tokens, erros e renovação de sessão |
-| Animação | `motion.ts`, `features/landing/hooks` | Reveal em scroll, scroll spy, redução de movimento |
-| Estilo | `index.css`, `features/landing/landing.css` | Tokens, temas e layout |
+| Camada | Responsabilidade |
+|---|---|
+| `app/` | Navegação, layout autenticado, estado de sessão, carregamento e composição das funcionalidades |
+| `features/<domínio>/` | Páginas, componentes e hooks/ações específicos de dashboard, endpoints, eventos, Replay, autenticação, landing e conteúdo legal |
+| `shared/` | Componentes e utilitários sem regra específica de uma feature |
+| `api.ts` | Comunicação HTTP, contratos, tokens, renovação de sessão e tratamento de erros |
+| `ui.tsx` e `index.css` | Componentes de UI base e tokens/estilos globais |
 
-### Fluxo de dados
+### Fluxo de dependências
 
 ```text
-Ação do usuário
-     |
-     v
-Componente (App.tsx)
-     |
-     v
-api.ts  --- Authorization: Bearer <access token> --->  HookTrace API
-     |
-     v
-Estado React atualizado  ->  Tela renderizada
+main.tsx
+   |
+   v
+App.tsx  ---> app/routing + app/hooks + app/layout
+   |
+   +----> features/<domínio>/pages
+   |             |
+   |             +----> shared/components + shared/lib
+   |             |
+   |             +----> api.ts
+   |
+   v
+HookTrace API
+
 ```
+
+As páginas recebem dados, estado de carregamento e callbacks por props. A camada `app/` coordena navegação e sessão; cada pasta em `features/` mantém a apresentação e os componentes de seu domínio. Os módulos compartilhados não devem importar páginas de features, evitando dependências circulares.
 
 ### Fluxo de sessão
 
@@ -168,7 +198,7 @@ Requisição autenticada
 
 ### Organização por feature
 
-`landing/`, `auth/` e `legal/` são módulos isolados em `src/features/`. Novas áreas devem seguir o mesmo padrão: `data/` para conteúdo, `hooks/` para comportamento, `components/` para UI e um arquivo de composição na raiz da feature.
+`landing/`, `auth/`, `legal/`, `dashboard/`, `endpoints/`, `events/` e `replays/` são módulos isolados em `src/features/`. Cada feature deve manter apenas seus componentes e regras de domínio; elementos realmente genéricos devem ir para `src/shared/` e a composição/navegação, para `src/app/`.
 
 ---
 
