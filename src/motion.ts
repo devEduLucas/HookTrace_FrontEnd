@@ -13,3 +13,5 @@ export function useReveal() {
 }
 
 export const reveal = (index = 0, direction: '' | 'left' | 'right' | 'scale' = '') => ({ 'data-reveal': direction, style: { '--d': `${index * 90}ms` } as CSSProperties });
+
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
