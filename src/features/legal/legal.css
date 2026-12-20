@@ -18,4 +18,4 @@
 .lg mark { padding: 1px 5px; border-radius: 4px; color: var(--warning); background: rgba(246,187,82,.12); }
 .lg footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); }
 .lg footer a { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
-@media (prefers-reduced-motion: reduce) { .lg-main { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lg *, .lg *::before, .lg *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
