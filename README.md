@@ -61,7 +61,6 @@ O front-end não recebe webhooks: quem recebe e persiste as requisições é a A
 ### Autenticação
 - Cadastro, login e logout.
 - Renovação automática da sessão com refresh token rotativo.
-- Recuperação e redefinição de senha (dependem do envio de e-mail estar habilitado no back-end).
 
 ### Workspace (área logada)
 - **Dashboard:** totais de endpoints, eventos e Replays, gráfico de eventos por dia, eventos e tentativas recentes.
@@ -171,8 +170,6 @@ A landing page é o primeiro módulo em `src/features/`. Novas áreas devem segu
 | `/` | Landing page |
 | `/login` | Login |
 | `/register` | Cadastro |
-| `/forgot-password` | Solicitar recuperação de senha |
-| `/reset-password#token=...` | Redefinir senha (o token vem no fragmento da URL) |
 | `/app/dashboard` | Dashboard |
 | `/app/endpoints` | Lista e criação de endpoints |
 | `/app/endpoints/:id` | Configuração do endpoint e destino de Replay |
@@ -214,7 +211,6 @@ Base: `VITE_API_BASE_URL` (padrão `http://localhost:8080/api/v1`). Os contratos
 
 - Nenhum segredo é guardado em código ou em `localStorage`; apenas o tema fica em `localStorage`.
 - A URL de captura nunca é reexibida depois do primeiro retorno.
-- O token de redefinição de senha é lido do **fragmento** da URL (`#token=...`) e enviado no corpo da requisição.
 - Conteúdo de eventos é renderizado como texto, nunca como HTML.
 - A proteção contra SSRF, o isolamento entre usuários, o rate limit e a criptografia de dados sensíveis são feitos **no back-end**.
 - O back-end precisa liberar a origem do front em `CORS_ALLOWED_ORIGINS`.
@@ -310,7 +306,6 @@ Os testes atuais cobrem a decodificação de payloads (`api.test.ts`).
 - Hoje só `api.ts` tem testes. Faltam testes de componentes e de fluxo.
 - Atualização em tempo real depende de suporte no back-end.
 - Histórico global paginado de Replay depende de uma rota nova na API.
-- A recuperação de senha só funciona com e-mail (SMTP) habilitado no back-end.
 
 ---
 
