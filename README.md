@@ -261,7 +261,8 @@ O app abre em `http://localhost:5173`.
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:8080/api/v1` | URL base da API, incluindo `/api/v1` |
+| `VITE_API_BASE_URL` | `http://localhost:8080/api/v1` | URL base da API, incluindo `/api/v1`; no Docker é incorporada no build da imagem |
+| `FRONTEND_PORT` | `3000` | Porta local publicada pelo container Nginx |
 
 ### Scripts
 
