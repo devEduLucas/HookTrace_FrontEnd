@@ -186,7 +186,7 @@ async function request<T>(path: string, init: RequestInit = {}, allowRefresh = t
     throw error;
   }
 
-  if (response.status === 401 && allowRefresh && !['/auth/login', '/auth/register', '/auth/refresh', '/auth/password/forgot', '/auth/password/reset'].includes(path)) {
+  if (response.status === 401 && allowRefresh && !['/auth/login', '/auth/register', '/auth/refresh'].includes(path)) {
     const refreshed = await refreshSession();
     if (refreshed) return request<T>(path, init, false);
     clearSession();
@@ -230,10 +230,6 @@ export const api = {
       clearSession();
     }
   },
-  forgotPassword: (email: string) =>
-    request<{ message: string }>('/auth/password/forgot', { method: 'POST', body: json({ email }) }, false),
-  resetPassword: (token: string, newPassword: string) =>
-    request<void>('/auth/password/reset', { method: 'POST', body: json({ token, newPassword }) }, false),
   dashboard: (from?: string, to?: string) => {
     const params = new URLSearchParams();
     if (from) params.set('from', from);
