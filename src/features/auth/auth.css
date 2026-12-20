@@ -1,0 +1,112 @@
+/* Telas de login e cadastro: estilos isolados sob .au */
+.au { --ease: cubic-bezier(.22, .8, .24, 1); --secondary: #3fd0c4; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); background: var(--bg); }
+:root[data-theme='light'] .au { --secondary: #087f79; }
+.au .brand-mark { background: var(--primary); box-shadow: none; }
+@keyframes auRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes auFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes auSwap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes auShake { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes auRing { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(4.4); opacity: 0; } }
+@keyframes auPacket { 0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.9); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(.5); } }
+@keyframes auCore { 50% { transform: scale(1.06); } }
+@keyframes auDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Vitrine da marca */
+.au-show { position: sticky; top: 0; height: 100vh; padding: 36px clamp(32px, 5vw, 72px); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-right: 1px solid var(--border); background: var(--surface-soft); }
+.au-grid { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--border); opacity: .55; pointer-events: none; }
+.au-show-logo, .au-show-copy { position: relative; }
+.au-show-logo { animation: auFade .8s ease both; }
+.au-orb { position: absolute; top: 46%; left: 50%; width: 0; height: 0; }
+.au-core { position: absolute; left: -42px; top: -42px; width: 84px; height: 84px; border-radius: 24px; animation: auCore 3.6s ease-in-out infinite; }
+.au-ring { position: absolute; left: -42px; top: -42px; width: 84px; height: 84px; border: 1px solid var(--secondary); border-radius: 24px; opacity: 0; animation: auRing 4s ease-out infinite; animation-delay: calc(var(--i) * 1.33s); }
+.au-packet { position: absolute; left: 0; top: 0; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--muted); font: 11px var(--font-mono); white-space: nowrap; opacity: 0; translate: -50% -50%; animation: auPacket 4.4s var(--ease) infinite; animation-delay: var(--d); }
+.au-show-copy h2 { margin: 0 0 22px; font: 700 clamp(30px, 3.2vw, 44px)/1.08 var(--font-display); letter-spacing: -.045em; animation: auRise .7s var(--ease) .15s both; }
+.au-show-copy h2 em { display: block; color: var(--secondary); font-style: normal; }
+.au-show-copy ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; color: var(--muted); font-size: 14px; }
+.au-show-copy li { display: flex; align-items: center; gap: 10px; animation: auRise .6s var(--ease) both; }
+.au-show-copy li:nth-child(1) { animation-delay: .35s; }.au-show-copy li:nth-child(2) { animation-delay: .45s; }.au-show-copy li:nth-child(3) { animation-delay: .55s; }
+.au-show-copy li svg { flex: none; color: var(--secondary); }
+
+/* Coluna do formulário */
+.au-main { min-width: 0; min-height: 100vh; padding: 22px clamp(20px, 4vw, 56px) 28px; display: flex; flex-direction: column; align-items: center; }
+.au-bar { width: 100%; display: flex; align-items: center; justify-content: flex-end; }
+.au-logo { margin-right: auto; padding: 0; border: 0; background: none; cursor: pointer; display: none; }
+.au-card { width: min(440px, 100%); margin: auto; padding: 8px 0; animation: auRise .6s var(--ease) both; }
+.au-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
+.au-tabs button { position: relative; z-index: 1; height: 38px; border: 0; background: transparent; color: var(--muted); font: 600 13px var(--font-display); cursor: pointer; transition: color .25s ease; }
+.au-tabs button:hover, .au-tabs button.active { color: var(--text); }
+.au-tab-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); transition: transform .38s var(--ease); }
+.au-tabs[data-mode='register'] .au-tab-ind { transform: translateX(100%); }
+.au-swap { animation: auSwap .45s var(--ease) both; }
+.au-head { margin: 30px 0 24px; }
+.au-head h1 { margin: 0 0 6px; font: 700 28px/1.15 var(--font-display); letter-spacing: -.04em; }
+.au-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.au-form { display: flex; flex-direction: column; gap: 16px; }
+.au-form > * { animation: auRise .5s var(--ease) backwards; }
+.au-form > :nth-child(1) { animation-delay: .05s; }.au-form > :nth-child(2) { animation-delay: .1s; }.au-form > :nth-child(3) { animation-delay: .15s; }.au-form > :nth-child(4) { animation-delay: .2s; }.au-form > :nth-child(n+5) { animation-delay: .25s; }
+.au-form.shake { animation: auShake .45s ease; }
+.au-field { display: flex; flex-direction: column; gap: 7px; }
+.au-field > label { color: var(--muted); font-size: 12px; font-weight: 500; transition: color .2s ease; }
+.au-field:focus-within > label { color: var(--text); }
+.au-control { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-soft); transition: border-color .2s ease, box-shadow .25s ease, background .2s ease; }
+.au-control:hover { border-color: var(--border-strong); }
+.au-control:focus-within { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px var(--primary-soft); }
+.au-icon { display: grid; place-items: center; flex: none; color: var(--subtle); transition: color .2s ease, transform .3s var(--ease); }
+.au-control:focus-within .au-icon { color: var(--secondary); transform: scale(1.1); }
+.au-control input { all: unset; flex: 1; min-width: 0; height: 100%; color: var(--text); font-size: 14px; }
+.au-control input::placeholder { color: var(--subtle); }
+.au-control input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 100px var(--surface-soft) inset; }
+.au-eye { display: grid; place-items: center; flex: none; width: 30px; height: 30px; margin-right: -6px; border: 0; border-radius: 8px; background: transparent; color: var(--subtle); cursor: pointer; transition: color .2s ease, background .2s ease; }
+.au-eye:hover { color: var(--text); background: var(--surface-hover); }
+.au-eye:focus-visible { outline: 2px solid var(--secondary); }
+.au-field.invalid .au-control { border-color: var(--danger); }
+.au-field.invalid .au-control:focus-within { box-shadow: 0 0 0 4px rgba(255,107,114,.14); }
+.au-error, .au-warn, .au-ok { margin: 0; font-size: 12px; animation: auDrop .25s var(--ease); }
+.au-error { color: var(--danger); }
+.au-warn { color: var(--warning); }
+.au-ok { display: flex; align-items: center; gap: 5px; color: var(--success); }
+
+.au-meter { display: flex; flex-direction: column; gap: 6px; }
+.au-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.au-bars span { height: 4px; border-radius: 4px; background: var(--border); transition: background .3s ease; }
+.au-meter small { color: var(--subtle); font-size: 11px; transition: color .3s ease; }
+.au-meter.s1 .on { background: var(--danger); }.au-meter.s2 .on { background: var(--warning); }.au-meter.s3 .on { background: var(--secondary); }.au-meter.s4 .on { background: var(--success); }
+.au-meter.s1 small { color: var(--danger); }.au-meter.s2 small { color: var(--warning); }.au-meter.s3 small { color: var(--secondary); }.au-meter.s4 small { color: var(--success); }
+
+.au-consent { display: flex; flex-direction: column; gap: 7px; }
+.au-consent label { display: flex; align-items: flex-start; gap: 11px; color: var(--muted); font-size: 12.5px; line-height: 1.55; cursor: pointer; }
+.au-consent input { position: absolute; opacity: 0; width: 0; height: 0; }
+.au-box { flex: none; width: 20px; height: 20px; margin-top: 1px; display: grid; place-items: center; border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--surface-soft); transition: background .2s ease, border-color .2s ease, transform .2s var(--ease), box-shadow .2s ease; }
+.au-box svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18; stroke-dashoffset: 18; transition: stroke-dashoffset .3s var(--ease) .05s; }
+.au-consent label:hover .au-box { border-color: var(--primary); }
+.au-consent input:checked + .au-box { background: var(--primary); border-color: var(--primary); transform: scale(1.06); }
+.au-consent input:checked + .au-box svg { stroke-dashoffset: 0; }
+.au-consent input:focus-visible + .au-box { box-shadow: 0 0 0 4px var(--primary-soft); }
+.au-consent.invalid .au-box { border-color: var(--danger); }
+.au-consent a { color: var(--secondary); text-decoration: underline; text-underline-offset: 3px; }
+.au-consent a:hover { color: var(--text); }
+
+.au-alert { padding: 11px 14px; border: 1px solid rgba(255,107,114,.32); border-radius: 10px; background: rgba(255,107,114,.08); color: var(--danger); font-size: 13px; animation: auDrop .3s var(--ease); }
+.au-submit { height: 50px; margin-top: 4px; font-size: 14px; }
+.au-submit:not(:disabled):hover { box-shadow: 0 10px 26px rgba(23,163,152,.28); }
+.au-submit:not(:disabled):active { transform: scale(.98); }
+
+.au-foot { display: flex; gap: 20px; padding-top: 18px; color: var(--subtle); font-size: 12px; }
+.au-foot a { transition: color .2s ease; }.au-foot a:hover { color: var(--text); }
+
+@media (max-width: 960px) {
+  .au { grid-template-columns: minmax(0, 1fr); }
+  .au-show { display: none; }
+  .au-logo { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au *, .au *::before, .au *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .au-ring { opacity: .25; }
+}
+@media (max-height: 720px) { .au-packet { display: none; } }

@@ -61,7 +61,6 @@ O front-end não recebe webhooks: quem recebe e persiste as requisições é a A
 ### Autenticação
 - Cadastro, login e logout.
 - Renovação automática da sessão com refresh token rotativo.
-- Recuperação e redefinição de senha (dependem do envio de e-mail estar habilitado no back-end).
 
 ### Workspace (área logada)
 - **Dashboard:** totais de endpoints, eventos e Replays, gráfico de eventos por dia, eventos e tentativas recentes.
@@ -96,7 +95,7 @@ Decisões:
 
 ## 5. Arquitetura e organização do código
 
-SPA em React organizada em camadas simples:
+SPA em React organizada por funcionalidades (`features/`) e com componentes compartilhados na raiz:
 
 ```text
 src/
@@ -108,6 +107,15 @@ src/
 ├── motion.ts                # Utilitários de animação (useReveal, reveal, prefersReducedMotion)
 ├── index.css                # Tokens de design e estilos do app
 └── features/
+    ├── auth/                # Login e cadastro
+    │   ├── index.ts, AuthPage.tsx, auth.css, types.ts
+    │   ├── components/      # Vitrine, abas, campos, formulários e consentimento
+    │   ├── data/content.ts  # Textos da autenticação
+    │   ├── hooks/useAuthSubmit.ts
+    │   └── lib/              # Validação e testes de senha
+    ├── legal/               # Termos de Uso e Política de Privacidade
+    │   ├── index.ts, LegalPage.tsx, legal.css
+    │   └── data/documents.ts
     └── landing/             # Landing page isolada por feature
         ├── index.ts
         ├── LandingPage.tsx  # Composição das seções
@@ -160,7 +168,7 @@ Requisição autenticada
 
 ### Organização por feature
 
-A landing page é o primeiro módulo em `src/features/`. Novas áreas devem seguir o mesmo formato: `data/` para conteúdo, `hooks/` para comportamento, `components/` para UI e um arquivo de composição na raiz da feature.
+`landing/`, `auth/` e `legal/` são módulos isolados em `src/features/`. Novas áreas devem seguir o mesmo padrão: `data/` para conteúdo, `hooks/` para comportamento, `components/` para UI e um arquivo de composição na raiz da feature.
 
 ---
 
@@ -171,8 +179,8 @@ A landing page é o primeiro módulo em `src/features/`. Novas áreas devem segu
 | `/` | Landing page |
 | `/login` | Login |
 | `/register` | Cadastro |
-| `/forgot-password` | Solicitar recuperação de senha |
-| `/reset-password#token=...` | Redefinir senha (o token vem no fragmento da URL) |
+| `/terms` | Termos de Uso |
+| `/privacy` | Política de Privacidade |
 | `/app/dashboard` | Dashboard |
 | `/app/endpoints` | Lista e criação de endpoints |
 | `/app/endpoints/:id` | Configuração do endpoint e destino de Replay |
@@ -192,7 +200,7 @@ Base: `VITE_API_BASE_URL` (padrão `http://localhost:8080/api/v1`). Os contratos
 
 | Área | Rotas |
 |---|---|
-| Autenticação | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/password/forgot`, `POST /auth/password/reset` |
+| Autenticação | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/refresh`, `POST /auth/logout` |
 | Dashboard | `GET /dashboard` |
 | Endpoints | `GET/POST /endpoints`, `GET/PUT/DELETE /endpoints/{id}`, `POST /endpoints/{id}/rotate-token`, `PUT/DELETE /endpoints/{id}/destination` |
 | Eventos | `GET /events`, `GET/DELETE /events/{id}` |
@@ -214,7 +222,6 @@ Base: `VITE_API_BASE_URL` (padrão `http://localhost:8080/api/v1`). Os contratos
 
 - Nenhum segredo é guardado em código ou em `localStorage`; apenas o tema fica em `localStorage`.
 - A URL de captura nunca é reexibida depois do primeiro retorno.
-- O token de redefinição de senha é lido do **fragmento** da URL (`#token=...`) e enviado no corpo da requisição.
 - Conteúdo de eventos é renderizado como texto, nunca como HTML.
 - A proteção contra SSRF, o isolamento entre usuários, o rate limit e a criptografia de dados sensíveis são feitos **no back-end**.
 - O back-end precisa liberar a origem do front em `CORS_ALLOWED_ORIGINS`.
@@ -306,13 +313,14 @@ Os testes atuais cobrem a decodificação de payloads (`api.test.ts`).
 
 ## 13. Limitações e próximos passos
 
-- `App.tsx` concentra rotas, estado e páginas do workspace. O próximo passo é separá-lo em `features/` (auth, dashboard, endpoints, events, replays), como já foi feito com a landing.
-- Hoje só `api.ts` tem testes. Faltam testes de componentes e de fluxo.
+- `App.tsx` ainda concentra as rotas e o estado global; autenticação, páginas legais e landing page já estão isoladas em `features/`. A extração das áreas autenticadas (dashboard, endpoints, events e replays) pode ser feita em etapas futuras.
+- Há testes unitários para a decodificação de payload (`api.test.ts`) e para a validação de senha (`features/auth/lib/password.test.ts`). Ainda faltam testes de componentes e de fluxos completos de autenticação.
 - Atualização em tempo real depende de suporte no back-end.
 - Histórico global paginado de Replay depende de uma rota nova na API.
-- A recuperação de senha só funciona com e-mail (SMTP) habilitado no back-end.
 
 ---
+
+- O aceite dos termos é validado apenas no front-end nesta versão; a API ainda não registra a versão dos documentos nem a data/hora do consentimento. O back-end precisa armazenar essas informações antes de tratar o aceite como comprovável.
 
 ## 14. Como contribuir
 
