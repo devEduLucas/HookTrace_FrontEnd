@@ -274,6 +274,38 @@ O app abre em `http://localhost:5173`.
 | `npm test` | Testes (execução única) |
 | `npm run test:watch` | Testes em modo observação |
 
+### Executar com Docker
+
+O repositório fornece uma imagem multi-stage: Node.js 22 compila a aplicação e Nginx não privilegiado serve os arquivos estáticos, incluindo fallback para as rotas da SPA.
+
+**Pré-requisitos:** Docker Desktop (Windows/macOS) ou Docker Engine (Linux), com Docker Compose v2. Inicie primeiro o [backend com Docker Compose](https://github.com/devEduLucas/HookTrace_Backend#executar-a-api-e-o-mysql-com-docker-compose), que disponibiliza a API em `http://localhost:8080`.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+Linux/macOS/Git Bash:
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+A interface fica disponível em `http://localhost:3000`. As rotas `/login`, `/register`, `/terms`, `/privacy` e `/app/*` são encaminhadas pelo Nginx para o `index.html`, permitindo que a navegação da SPA funcione também após atualizar a página.
+
+O valor de `VITE_API_BASE_URL` é incorporado aos arquivos durante o build. Para alterar a URL da API ou a porta (`FRONTEND_PORT`), ajuste o arquivo `.env` e recrie a imagem:
+
+```bash
+docker compose up --build -d
+docker compose logs -f frontend
+docker compose down
+```
+
 ### Publicação
 
 O build gera arquivos estáticos em `dist/`. Como as rotas são resolvidas no cliente, o servidor precisa devolver `index.html` para qualquer caminho desconhecido (fallback de SPA). Defina `VITE_API_BASE_URL` no momento do build.
@@ -298,6 +330,9 @@ Os testes atuais cobrem a decodificação de payloads (`api.test.ts`).
 ```text
 .
 ├── .github/workflows/frontend-ci.yml
+├── .dockerignore
+├── Dockerfile
+├── compose.yaml
 ├── docs/screenshots/            # Capturas usadas neste README
 ├── public/                      # favicon e ícones
 ├── src/                         # Código-fonte (veja a seção 5)
@@ -306,6 +341,7 @@ Os testes atuais cobrem a decodificação de payloads (`api.test.ts`).
 ├── index.html
 ├── package.json
 ├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
+├── nginx.conf
 └── vite.config.ts
 ```
 
