@@ -314,7 +314,7 @@ Os testes atuais cobrem a decodificação de payloads (`api.test.ts`).
 ## 13. Limitações e próximos passos
 
 - `App.tsx` ainda concentra as rotas e o estado global; autenticação, páginas legais e landing page já estão isoladas em `features/`. A extração das áreas autenticadas (dashboard, endpoints, events e replays) pode ser feita em etapas futuras.
-- Hoje só `api.ts` tem testes. Faltam testes de componentes e de fluxo.
+- Há testes unitários para a decodificação de payload (`api.test.ts`) e para a validação de senha (`features/auth/lib/password.test.ts`). Ainda faltam testes de componentes e de fluxos completos de autenticação.
 - Atualização em tempo real depende de suporte no back-end.
 - Histórico global paginado de Replay depende de uma rota nova na API.
 
