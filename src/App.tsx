@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Activity, ArrowRight, ArrowUpRight, Bell, Check, CheckCircle2,
-  ChevronLeft, ChevronRight, CircleHelp, Code2, Copy, ExternalLink, Eye, FileJson,
+  ChevronLeft, ChevronRight, CircleHelp, Copy, ExternalLink, FileJson,
   Filter, Globe2, History, Home, KeyRound, LoaderCircle, LockKeyhole, LogOut, Menu, Moon, MoreHorizontal,
-  Plus, RefreshCw, Send, Settings2, ShieldCheck, Sun,
+  Plus, RefreshCw, Send, Settings2, Sun,
   Trash2, Webhook, X,
 } from 'lucide-react';
 import {
@@ -11,12 +11,15 @@ import {
   type CreatedEndpoint, type DashboardResponse, type Endpoint, type EventDetail,
   type EventPage, type EventSummary, type ReplayAttempt, type ReplaySummary, type User,
 } from './api';
+import AuthPage from './features/auth';
 import LandingPage from './features/landing';
+import LegalPage from './features/legal';
 
 type Theme = 'dark' | 'light';
 type Route =
   | { kind: 'landing' }
-  | { kind: 'auth'; mode: 'login' | 'register' | 'forgot-password' | 'reset-password' }
+  | { kind: 'auth'; mode: 'login' | 'register' }
+  | { kind: 'legal'; doc: 'terms' | 'privacy' }
   | { kind: 'dashboard' | 'endpoints' | 'events' | 'replays' }
   | { kind: 'endpoint'; id: number }
   | { kind: 'event'; id: number }
@@ -29,8 +32,8 @@ function routeFromPath(path: string): Route {
   if (path === '/' || path === '') return { kind: 'landing' };
   if (path === '/login') return { kind: 'auth', mode: 'login' };
   if (path === '/register') return { kind: 'auth', mode: 'register' };
-  if (path === '/forgot-password') return { kind: 'auth', mode: 'forgot-password' };
-  if (path === '/reset-password') return { kind: 'auth', mode: 'reset-password' };
+  if (path === '/terms') return { kind: 'legal', doc: 'terms' };
+  if (path === '/privacy') return { kind: 'legal', doc: 'privacy' };
   if (path === '/app' || path === '/app/dashboard') return { kind: 'dashboard' };
   if (path === '/app/endpoints') return { kind: 'endpoints' };
   if (path === '/app/events') return { kind: 'events' };
@@ -168,60 +171,6 @@ function AppShell({
       </div>
       {mobileOpen && <div className="mobile-sidebar-wrap"><button className="mobile-backdrop" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar menu" /><aside className="mobile-sidebar"><div className="mobile-sidebar-head"><Logo /><button className="icon-button" type="button" onClick={() => setMobileOpen(false)} aria-label="Fechar"><X size={18} /></button></div>{sidebar}</aside></div>}
     </div>
-  );
-}
-
-function AuthPage({ mode, theme, onToggleTheme, onNavigate, onAuthenticated }: {
-  mode: 'login' | 'register' | 'forgot-password' | 'reset-password'; theme: Theme; onToggleTheme: () => void;
-  onNavigate: (path: string) => void; onAuthenticated: (user: User) => void;
-}) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [visible, setVisible] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const title = mode === 'login' ? 'Bem-vindo de volta' : mode === 'register' ? 'Crie sua conta' : mode === 'forgot-password' ? 'Recuperar acesso' : 'Defina uma nova senha';
-  const subtitle = mode === 'login' ? 'Entre para acessar seu workspace.' : mode === 'register' ? 'Comece a inspecionar seus webhooks.' : mode === 'forgot-password' ? 'Enviaremos as instruções para seu e-mail.' : 'Use uma senha forte com pelo menos 8 caracteres.';
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setError(''); setMessage(''); setSubmitting(true);
-    try {
-      if (mode === 'login') {
-        await api.login(email.trim(), password);
-        const currentUser = await api.me(); onAuthenticated(currentUser);
-      } else if (mode === 'register') {
-        if (password.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
-        if (new TextEncoder().encode(password).length > 72) throw new Error('A senha deve ter no máximo 72 bytes UTF-8.');
-        if (password !== confirmPassword) throw new Error('As senhas não coincidem.');
-        await api.register(name.trim(), email.trim(), password);
-        await api.login(email.trim(), password);
-        const currentUser = await api.me(); onAuthenticated(currentUser);
-      } else if (mode === 'forgot-password') {
-        await api.forgotPassword(email.trim());
-        setMessage('Se existir uma conta para esse e-mail, as instruções de recuperação serão enviadas.');
-      } else {
-        const token = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') || '';
-        if (!token) throw new Error('O link de recuperação está inválido ou expirou. Solicite um novo link.');
-        if (password.length < 8 || new TextEncoder().encode(password).length > 72) throw new Error('A senha deve ter de 8 a 72 bytes UTF-8.');
-        if (password !== confirmPassword) throw new Error('As senhas não coincidem.');
-        await api.resetPassword(token, password);
-        setMessage('Senha atualizada. Entre novamente com sua nova senha.');
-      }
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Não foi possível concluir a solicitação.');
-    } finally { setSubmitting(false); }
-  };
-  return (
-    <div className="auth-page"><div className="auth-top"><button type="button" onClick={() => onNavigate('/')}><Logo /></button><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div><div className="auth-layout"><div className="auth-aside"><div className="auth-aside-art"><div className="auth-orbit orbit-one" /><div className="auth-orbit orbit-two" /><div className="auth-art-center"><Webhook size={38} /></div><div className="auth-art-node node-one"><Globe2 size={17} /></div><div className="auth-art-node node-two"><Code2 size={17} /></div><div className="auth-art-node node-three"><ShieldCheck size={17} /></div></div><h2>Entenda cada requisição.<br /><span>Sem perder nenhum detalhe.</span></h2><p>Capture, inspecione e reproduza eventos HTTP em um único workspace.</p></div><div className="auth-card"><div className="auth-card-icon"><LockKeyhole size={21} /></div><h1>{title}</h1><p className="auth-subtitle">{subtitle}</p><form onSubmit={submit} className="form-stack">
-      {mode === 'register' && <label>Nome completo<input value={name} onChange={(event) => setName(event.target.value)} required minLength={2} autoComplete="name" placeholder="Seu nome" /></label>}
-      {(mode === 'login' || mode === 'register' || mode === 'forgot-password') && <label>E-mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" placeholder="voce@exemplo.com" /></label>}
-      {(mode === 'login' || mode === 'register' || mode === 'reset-password') && <label>Senha<span className="password-field"><input type={visible ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="Mínimo de 8 caracteres" /><button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}><Eye size={16} /></button></span></label>}
-      {(mode === 'register' || mode === 'reset-password') && <label>Confirmar senha<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" placeholder="Digite a senha novamente" /></label>}
-      {error && <div className="form-error" role="alert">{error}</div>}{message && <div className="form-success" role="status">{message}</div>}
-      <Button size="lg" className="full-width" disabled={submitting}>{submitting ? <LoaderCircle className="spin" size={16} /> : null}{submitting ? 'Processando...' : mode === 'login' ? 'Entrar' : mode === 'register' ? 'Criar conta' : mode === 'forgot-password' ? 'Enviar instruções' : 'Atualizar senha'}</Button>
-    </form><div className="auth-links">{mode === 'login' && <><button type="button" onClick={() => onNavigate('/forgot-password')}>Esqueceu a senha?</button><span>Não tem uma conta? <button type="button" onClick={() => onNavigate('/register')}>Cadastre-se</button></span></>}{mode === 'register' && <span>Já tem uma conta? <button type="button" onClick={() => onNavigate('/login')}>Entrar</button></span>}{(mode === 'forgot-password' || mode === 'reset-password') && <button type="button" onClick={() => onNavigate('/login')}>Voltar para o login</button>}{message && mode === 'reset-password' && <Button variant="secondary" onClick={() => onNavigate('/login')}>Ir para login</Button>}</div><div className="auth-security"><ShieldCheck size={14} /> Conexão protegida. Seus dados são privados.</div></div></div></div>
   );
 }
 
@@ -453,6 +402,7 @@ function App() {
 
   const renderContent = () => {
     if (route.kind === 'landing') return <LandingPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
+    if (route.kind === 'legal') return <LegalPage doc={route.doc} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
     if (route.kind === 'auth') return <AuthPage mode={route.mode} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} onAuthenticated={finishAuth} />;
     if (route.kind === 'not-found') return <div className="not-found"><Logo /><h1>Página não encontrada</h1><p>O endereço informado não existe.</p><Button onClick={() => navigate('/')}>Voltar ao início</Button></div>;
     if (!user) return <div className="auth-loading"><LoadingState label="Validando sua sessão..." /></div>;
