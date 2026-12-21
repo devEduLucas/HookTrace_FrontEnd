@@ -18,8 +18,6 @@ O **HookTrace Frontend** é o painel web do [HookTrace](https://github.com/devEd
 
 ## 1. Telas
 
-> Adicione as capturas em `docs/screenshots/` com os nomes abaixo para que as imagens apareçam neste README.
-
 | Landing page | Dashboard |
 |---|---|
 | ![Landing page](docs/screenshots/landing.png) | ![Dashboard](docs/screenshots/dashboard.png) |
