@@ -1,4 +1,3 @@
-import { Button, Logo } from './ui';
 import AuthPage from './features/auth';
 import LandingPage from './features/landing';
 import LegalPage from './features/legal';
