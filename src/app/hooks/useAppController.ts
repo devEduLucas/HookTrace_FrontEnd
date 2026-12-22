@@ -122,10 +122,12 @@ export function useAppController() {
   };
 
   useEffect(() => {
-    if (!user && guideIndex !== null) closeGuide(false);
-    // The guide closes when the authenticated account is no longer available.
+    const closeForExpiredSession = () => closeGuide(false);
+    window.addEventListener('hooktrace:session-expired', closeForExpiredSession);
+    return () => window.removeEventListener('hooktrace:session-expired', closeForExpiredSession);
+    // The session event owns this lifecycle; guide state is closed only when the event fires.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, []);
 
   const currentGuideStep = guideIndex === null ? null : guideSteps[guideIndex] ?? null;
 
