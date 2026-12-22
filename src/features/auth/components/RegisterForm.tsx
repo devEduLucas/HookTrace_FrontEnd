@@ -9,7 +9,12 @@ import { Field } from './Field';
 import { PasswordField } from './PasswordField';
 import { StrengthMeter } from './StrengthMeter';
 
-export function RegisterForm({ onAuthenticated }: { onAuthenticated: (user: User) => void }) {
+type RegisterFormProps = {
+  onAuthenticated: (user: User) => void;
+  onRegistrationComplete: () => void;
+};
+
+export function RegisterForm({ onAuthenticated, onRegistrationComplete }: RegisterFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,7 +39,10 @@ export function RegisterForm({ onAuthenticated }: { onAuthenticated: (user: User
     setSubmitted(true);
     const invalid = (Object.keys(errors) as (keyof typeof errors)[]).find((field) => errors[field]);
     if (invalid) { setShaking(true); document.getElementById(invalid)?.focus(); return; }
-    void run(async () => { await api.register(name.trim(), email.trim(), password); await api.login(email.trim(), password); });
+    void run(
+      async () => { await api.register(name.trim(), email.trim(), password); },
+      { authenticate: false, onSuccess: onRegistrationComplete },
+    );
   };
 
   return (
