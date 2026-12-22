@@ -22,7 +22,7 @@ export function buildGuideSteps({ endpointId, eventId }: GuideContext = {}): Gui
     {
       id: 'navigation',
       path: '/app/dashboard',
-      target: '[data-tour="sidebar-navigation"]',
+      target: '[data-tour="workspace-navigation"]',
       eyebrow: 'Seu workspace',
       title: 'Tudo começa por aqui',
       description: 'Este menu organiza as áreas principais do HookTrace: Visão geral, Endpoints, Eventos e Histórico de Replay.',
