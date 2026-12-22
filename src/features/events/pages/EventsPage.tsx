@@ -13,7 +13,7 @@ export function EventsPage({ page, endpoints, filters, loading, error, onFilters
 }) {
   return <>
     <PageHeading title="Eventos" description="Histórico de todas as requisições recebidas pelos seus endpoints." actions={<span className="result-count">{page?.totalElements ?? 0} eventos</span>} />
-    <Card className="filters-panel">
+    <div data-tour="events-filters"><Card className="filters-panel">
       <div className="filter-label"><Filter size={15} /> Filtros</div>
       <div className="filters-row">
         <label>Endpoint<select value={filters.endpointId} onChange={(event) => onFiltersChange({ ...filters, endpointId: event.target.value, page: 0 })}><option value="all">Todos os endpoints</option>{endpoints.map((endpoint) => <option value={endpoint.id} key={endpoint.id}>{endpoint.name}</option>)}</select></label>
@@ -23,8 +23,8 @@ export function EventsPage({ page, endpoints, filters, loading, error, onFilters
         <Button variant="secondary" size="md" onClick={() => onFiltersChange({ endpointId: 'all', httpMethod: '', from: '', to: '', page: 0 })}>Limpar</Button>
       </div>
       {(filters.from || filters.to) && !(filters.from && filters.to) && <p className="form-hint filter-hint">Selecione as duas datas para aplicar o período.</p>}
-    </Card>
+    </Card></div>
     {error && <ErrorState message={error} onRetry={onRetry} />}
-    {loading && !page ? <LoadingState /> : <Card className="table-panel"><EventTable events={page?.content || []} onSelect={onSelect} />{page && page.totalPages > 1 && <div className="pagination"><span>Página {page.page + 1} de {page.totalPages}</span><div><Button size="sm" variant="secondary" disabled={page.page <= 0} onClick={() => onPageChange(page.page - 1)}><ChevronLeft size={15} /> Anterior</Button><Button size="sm" variant="secondary" disabled={!page.hasNext} onClick={() => onPageChange(page.page + 1)}>Próxima <ChevronRight size={15} /></Button></div></div>}</Card>}
+    <div data-tour="events-table">{loading && !page ? <LoadingState /> : <Card className="table-panel"><EventTable events={page?.content || []} onSelect={onSelect} />{page && page.totalPages > 1 && <div className="pagination"><span>Página {page.page + 1} de {page.totalPages}</span><div><Button size="sm" variant="secondary" disabled={page.page <= 0} onClick={() => onPageChange(page.page - 1)}><ChevronLeft size={15} /> Anterior</Button><Button size="sm" variant="secondary" disabled={!page.hasNext} onClick={() => onPageChange(page.page + 1)}>Próxima <ChevronRight size={15} /></Button></div></div>}</Card>}</div>
   </>;
 }
