@@ -1,7 +1,7 @@
-import { Button, Logo } from './ui';
 import AuthPage from './features/auth';
 import LandingPage from './features/landing';
 import LegalPage from './features/legal';
+import { NotFoundPage } from './features/not-found';
 import { AppShell } from './app/layout/AppShell';
 import { ThemeProvider } from './app/providers/ThemeProvider';
 import { useAppController } from './app/hooks/useAppController';
@@ -19,13 +19,27 @@ function App() {
     replayEventId, setReplayEventId, replayBusy, selectedReplay, replayDetailsBusy, closeReplayDetails,
     toasts, dismissToast, navigate, retry, copy, finishAuth, logout, createEndpoint, closeCreate,
     openEndpoint, saveEndpoint, deleteEndpoint, rotateEndpoint, saveEndpointDestination,
-    clearEndpointDestination, deleteEvent, openReplayDetails, executeReplay } = app;
+    clearEndpointDestination, deleteEvent, openReplayDetails, executeReplay, notify } = app;
 
   const renderContent = () => {
     if (route.kind === 'landing') return <LandingPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
     if (route.kind === 'legal') return <LegalPage doc={route.doc} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
-    if (route.kind === 'auth') return <AuthPage mode={route.mode} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} onAuthenticated={finishAuth} />;
-    if (route.kind === 'not-found') return <div className="not-found"><Logo /><h1>Página não encontrada</h1><p>O endereço informado não existe.</p><Button onClick={() => navigate('/')}>Voltar ao início</Button></div>;
+    if (route.kind === 'auth') {
+      return (
+        <AuthPage
+          mode={route.mode}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNavigate={navigate}
+          onAuthenticated={finishAuth}
+          onRegistrationComplete={() => {
+            navigate('/login');
+            notify('Conta criada com sucesso', 'Entre com seu e-mail e senha para acessar o HookTrace.', 'success');
+          }}
+        />
+      );
+    }
+    if (route.kind === 'not-found') return <NotFoundPage onNavigate={navigate} />;
     if (!user) return <div className="auth-loading"><LoadingState label="Validando sua sessão..." /></div>;
 
     return (
