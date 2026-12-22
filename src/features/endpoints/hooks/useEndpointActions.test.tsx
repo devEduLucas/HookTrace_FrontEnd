@@ -66,7 +66,7 @@ describe('useEndpointActions', () => {
 
     const { result } = renderHook(() => {
       const [endpoints, setEndpoints] = useState<Endpoint[]>([]);
-      const [dashboard, setDashboard] = useState<DashboardResponse>(emptyDashboard);
+      const [dashboard, setDashboard] = useState<DashboardResponse | null>(emptyDashboard);
       const [endpoint, setEndpoint] = useState<Endpoint | null>(null);
       const actions = useEndpointActions({
         navigate,
@@ -103,7 +103,7 @@ describe('useEndpointActions', () => {
 
     const { result } = renderHook(() => {
       const [endpoints, setEndpoints] = useState<Endpoint[]>([initialEndpoint]);
-      const [dashboard, setDashboard] = useState<DashboardResponse>({
+      const [dashboard, setDashboard] = useState<DashboardResponse | null>({
         ...emptyDashboard,
         totals: { ...emptyDashboard.totals, endpoints: 1 },
       });
