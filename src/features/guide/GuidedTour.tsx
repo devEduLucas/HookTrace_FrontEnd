@@ -35,8 +35,6 @@ export function GuidedTour({
   const progress = ((index + 1) / total) * 100;
 
   useEffect(() => {
-    setRect(null);
-    setReady(false);
     titleRef.current?.focus({ preventScroll: true });
 
     let cancelled = false;
