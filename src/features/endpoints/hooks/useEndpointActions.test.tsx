@@ -84,7 +84,7 @@ describe('useEndpointActions', () => {
     });
 
     expect(result.current.endpoints).toEqual([initialEndpoint]);
-    expect(result.current.dashboard.totals.endpoints).toBe(1);
+    expect(result.current.dashboard?.totals.endpoints).toBe(1);
     expect(result.current.createdEndpoint).toEqual(createdEndpoint);
     expect(result.current.captureUrl).toBe(createdEndpoint.captureUrl);
 
@@ -125,7 +125,7 @@ describe('useEndpointActions', () => {
 
     expect(api.deleteEndpoint).toHaveBeenCalledWith(7);
     expect(result.current.endpoints).toEqual([]);
-    expect(result.current.dashboard.totals.endpoints).toBe(0);
+    expect(result.current.dashboard?.totals.endpoints).toBe(0);
     expect(result.current.endpoint).toBeNull();
     expect(navigate).toHaveBeenCalledWith('/app/endpoints');
   });
