@@ -21,6 +21,10 @@ function App() {
     openEndpoint, saveEndpoint, deleteEndpoint, rotateEndpoint, saveEndpointDestination,
     clearEndpointDestination, deleteEvent, openReplayDetails, executeReplay, notify } = app;
 
+  const endpointsCount = route.kind === 'dashboard' || route.kind === 'replays'
+    ? dashboard?.totals.endpoints ?? endpoints.length
+    : endpoints.length;
+
   const renderContent = () => {
     if (route.kind === 'landing') return <LandingPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
     if (route.kind === 'legal') return <LegalPage doc={route.doc} theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />;
@@ -50,7 +54,7 @@ function App() {
         onToggleTheme={toggleTheme}
         onNavigate={navigate}
         onLogout={() => void logout()}
-        endpointsCount={dashboard?.totals.endpoints ?? endpoints.length}
+        endpointsCount={endpointsCount}
       >
         {route.kind === 'dashboard' && (
           <DashboardPage
