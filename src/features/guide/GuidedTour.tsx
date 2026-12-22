@@ -28,6 +28,7 @@ export function GuidedTour({
   onClose,
 }: GuidedTourProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const [rect, setRect] = useState<HighlightRect | null>(null);
   const [ready, setReady] = useState(false);
   const isLast = index === total - 1;
@@ -125,14 +126,33 @@ export function GuidedTour({
       } else if (event.key === 'ArrowLeft' && index > 0 && ready) {
         event.preventDefault();
         onPrevious();
+      } else if (event.key === 'Tab') {
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [index, ready, onClose, onNext, onPrevious]);
 
+  useEffect(() => {
+    const handlePopState = () => onClose();
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [onClose]);
+
   return (
     <div className="guide-layer" data-guide-layer>
+      <div className="guide-interaction-blocker" aria-hidden="true" />
       {rect ? (
         <div
           className="guide-spotlight"
@@ -149,6 +169,7 @@ export function GuidedTour({
       )}
 
       <section
+        ref={dialogRef}
         className="guide-card"
         role="dialog"
         aria-modal="true"
