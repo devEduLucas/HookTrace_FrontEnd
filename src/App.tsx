@@ -160,6 +160,7 @@ function App() {
       <ToastViewport toasts={toasts} onDismiss={dismissToast} />
       {user && guide && guideIndex !== null && (
         <GuidedTour
+          key={guide.id}
           step={guide}
           index={guideIndex}
           total={guideTotal}
