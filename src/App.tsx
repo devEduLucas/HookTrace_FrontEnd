@@ -1,4 +1,5 @@
 import AuthPage from './features/auth';
+import { GuidedTour } from './features/guide/GuidedTour';
 import LandingPage from './features/landing';
 import LegalPage from './features/legal';
 import { NotFoundPage } from './features/not-found';
@@ -18,6 +19,7 @@ function App() {
     busy, error, filters, setFilters, createOpen, setCreateOpen, createBusy, createdEndpoint, captureUrl,
     replayEventId, setReplayEventId, replayBusy, selectedReplay, replayDetailsBusy, closeReplayDetails,
     toasts, dismissToast, navigate, retry, copy, finishAuth, logout, createEndpoint, closeCreate,
+    guide, guideIndex, guideTotal, guideLoading, startGuide, previousGuideStep, nextGuideStep, closeGuide,
     openEndpoint, saveEndpoint, deleteEndpoint, rotateEndpoint, saveEndpointDestination,
     clearEndpointDestination, deleteEvent, openReplayDetails, executeReplay, notify } = app;
 
@@ -54,6 +56,8 @@ function App() {
         onToggleTheme={toggleTheme}
         onNavigate={navigate}
         onLogout={() => void logout()}
+        onStartGuide={() => void startGuide()}
+        guideLoading={guideLoading}
         endpointsCount={endpointsCount}
       >
         {route.kind === 'dashboard' && (
@@ -154,6 +158,16 @@ function App() {
         onClose={closeReplayDetails}
       />
       <ToastViewport toasts={toasts} onDismiss={dismissToast} />
+      {user && guide && guideIndex !== null && (
+        <GuidedTour
+          step={guide}
+          index={guideIndex}
+          total={guideTotal}
+          onPrevious={previousGuideStep}
+          onNext={nextGuideStep}
+          onClose={closeGuide}
+        />
+      )}
     </>
   );
 }
