@@ -67,8 +67,9 @@ export function useAppController() {
       const endpointsRequest = workspace.endpoints.length > 0
         ? Promise.resolve(workspace.endpoints)
         : api.endpoints();
-      const eventsRequest = workspace.eventsPage?.content.length
-        ? Promise.resolve(workspace.eventsPage)
+      const cachedEventsPage = workspace.eventsPage;
+      const eventsRequest = cachedEventsPage && cachedEventsPage.content.length > 0
+        ? Promise.resolve(cachedEventsPage)
         : api.events({ page: 0, size: 1 });
 
       const [endpointResult, eventResult] = await Promise.allSettled([
