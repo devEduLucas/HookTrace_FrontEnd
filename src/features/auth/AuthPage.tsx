@@ -9,7 +9,14 @@ import { COPY } from './data/content';
 import type { AuthPageProps } from './types';
 import './auth.css';
 
-export default function AuthPage({ mode, theme, onToggleTheme, onNavigate, onAuthenticated }: AuthPageProps) {
+export default function AuthPage({
+  mode,
+  theme,
+  onToggleTheme,
+  onNavigate,
+  onAuthenticated,
+  onRegistrationComplete,
+}: AuthPageProps) {
   const go = (path: string) => (event: MouseEvent) => { event.preventDefault(); onNavigate(path); };
   return (
     <div className="au">
@@ -24,7 +31,9 @@ export default function AuthPage({ mode, theme, onToggleTheme, onNavigate, onAut
           <AuthTabs mode={mode} onNavigate={onNavigate} />
           <div className="au-swap" key={mode}>
             <header className="au-head"><h1>{COPY[mode].title}</h1><p>{COPY[mode].subtitle}</p></header>
-            {mode === 'login' ? <LoginForm onAuthenticated={onAuthenticated} /> : <RegisterForm onAuthenticated={onAuthenticated} />}
+            {mode === 'login'
+              ? <LoginForm onAuthenticated={onAuthenticated} />
+              : <RegisterForm onAuthenticated={onAuthenticated} onRegistrationComplete={onRegistrationComplete} />}
           </div>
         </div>
         <footer className="au-foot"><a href="/terms" onClick={go('/terms')}>Termos de Uso</a><a href="/privacy" onClick={go('/privacy')}>Política de Privacidade</a></footer>
