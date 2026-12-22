@@ -16,9 +16,9 @@ export function useAppController() {
   const endpoints = useEndpointActions({
     navigate,
     notify,
-    retry: workspace.retry,
     setEndpoint: workspace.setEndpoint,
     setEndpoints: workspace.setEndpoints,
+    setDashboard: workspace.setDashboard,
   });
   const replays = useReplayActions({ notify, retry: workspace.retry });
   const events = useEventActions({ navigate, notify, retry: workspace.retry });
