@@ -75,7 +75,7 @@ describe('RegisterForm', () => {
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Criar conta' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail já cadastrado.');
+    expect((await screen.findByRole('alert')).textContent).toContain('E-mail já cadastrado.');
     expect(onRegistrationComplete).not.toHaveBeenCalled();
     expect(onAuthenticated).not.toHaveBeenCalled();
     expect(api.login).not.toHaveBeenCalled();
